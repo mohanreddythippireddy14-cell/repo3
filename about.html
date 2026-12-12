@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#244e3f">
+  <meta name="description" content="How Dayweave plans a shared day out, handles your saved workspace and optional AI requests, and explains the limits of this prototype.">
+  <title>About this prototype — Dayweave</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="about-page">
+  <a class="skip-link" href="#about">Skip to about Dayweave</a>
+  <header class="site-header wrap">
+    <a class="brand" href="./index.html" aria-label="Dayweave home"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>Dayweave<span class="brand-period">.</span></a>
+    <nav aria-label="Main navigation"><a href="./index.html#planner">The planner</a><a href="./index.html#places">Your places</a><a href="./index.html#how-it-works">How it works</a></nav>
+    <span class="header-note">Good days start together.</span>
+  </header>
+  <main id="about" class="wrap about-main" tabindex="-1">
+    <section class="about-intro" aria-labelledby="about-title">
+      <p class="eyebrow">ABOUT THIS PROTOTYPE</p>
+      <h1 id="about-title">A day out, with<br><em>everyone in mind.</em></h1>
+      <p class="about-lede">Dayweave helps a group turn different budgets, free hours and interests into a shared plan. You choose the people and places. Rules running in your browser check what can work.</p>
+      <a class="button dark" href="./index.html#planner">Back to the planner</a>
+      <p class="about-local-note">Local planning. No account or AI key needed.</p>
+    </section>
+
+    <div class="about-grid">
+      <section aria-labelledby="about-places">
+        <h2 id="about-places">Sample places. Real calculations.</h2>
+        <p>The starter neighborhood is fictional: its places, prices and hours are sample inputs. You can add your own places with details you have checked. Confirm real prices, opening hours and access with the venue before going. Dayweave does not provide live venue availability or make bookings.</p>
+      </section>
+      <section aria-labelledby="about-constraints">
+        <h2 id="about-constraints">Everyone’s limits count.</h2>
+        <p>A feasible plan must fit every person’s budget, shared availability, opening hours, step-free needs and the selected weather setting. The minutes between stops are your transfer estimate, not measured travel times. When nothing fits, Dayweave gives reasons so you can choose what to change.</p>
+      </section>
+      <section aria-labelledby="about-interests">
+        <h2 id="about-interests">What “interest match” means.</h2>
+        <p>The score counts how many of each person’s selected interest categories appear in the outing. The planner first improves the lowest individual coverage, then compares total coverage and cost. This percentage measures category coverage; enjoyment is personal.</p>
+      </section>
+      <section aria-labelledby="about-workspace">
+        <h2 id="about-workspace">Your saved workspace.</h2>
+        <p>The saved group, place catalog and selected plan live in this browser’s storage. Download a JSON plan to keep a portable copy, or export the stops to your calendar. Clearing the browser’s site data removes the locally saved workspace. API keys are excluded from workspace storage and plan exports.</p>
+      </section>
+      <section aria-labelledby="about-provider">
+        <h2 id="about-provider">AI, when you ask for it.</h2>
+        <p>Optional AI uses your chosen provider, model and key. Before each provider request, you review its exact destination and data. The key stays in the current tab and is sent only to that model endpoint. Provider charges may apply. Model explanations remain separate from the checked itinerary.</p>
+      </section>
+      <section aria-labelledby="about-verification">
+        <h2 id="about-verification">What has been checked.</h2>
+        <p>Release r2 passed local tests, targeted browser journeys and a public planning-tool exchange on Dayweave’s own origin. Real-provider inference and independent third-party interoperability remain unverified. The linked agent contract records the scope and limits of those checks.</p>
+      </section>
+    </div>
+
+    <section class="about-resources" aria-labelledby="about-source">
+      <h2 id="about-source">Open source. Clear boundaries.</h2>
+      <p>Dayweave was created with AI assistance for design, implementation, review, tests and documentation. Its source is MIT licensed. The source download includes the README and full license.</p>
+      <ul class="about-resource-links">
+        <li><a href="./dayweave-source.zip">Download the complete source</a></li>
+        <li><a href="./docs/agent-contract.md">Agent and privacy contract</a></li>
+        <li><a href="./docs/MCP-FACADE.md">Public planning-tool contract</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><a class="brand" href="./index.html">Dayweave<span class="brand-period">.</span></a><p>A little less planning. A little more together.</p><a href="./dayweave-source.zip">Download source</a><a href="./about.html" aria-current="page">About this prototype</a></footer>
+</body>
+</html>

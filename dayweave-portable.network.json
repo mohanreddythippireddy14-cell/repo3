@@ -1,0 +1,505 @@
+{
+  "metadata": {
+    "description": "Dayweave portable outing planning. A browser-run coordinator delegates the supplied constraints and optional activity catalog to a builder. The builder obtains real planOuting results through the declared, read-only Dayweave MCP facade. Bundled places are fictional samples; custom places are user-supplied and unverified.",
+    "tags": [
+      "group-planning",
+      "portable",
+      "mcp",
+      "grounded-planning"
+    ]
+  },
+  "max_steps": 12,
+  "max_execution_seconds": 45,
+  "max_attempts": 1,
+  "tools": [
+    {
+      "name": "outing_coordinator",
+      "function": {
+        "description": "Coordinate a real group outing calculation from the supplied input and optional catalog through the portable planning builder.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "enum": [
+                    1
+                  ]
+                },
+                "date": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 10,
+                  "description": "A real date in YYYY-MM-DD format."
+                },
+                "people": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "budget": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000,
+                        "description": "INR per person; at most two decimal places."
+                      },
+                      "availableFrom": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 5,
+                        "description": "Local HH:MM, within one day."
+                      },
+                      "availableUntil": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 5,
+                        "description": "Local HH:MM, within one day."
+                      },
+                      "interests": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "art",
+                            "food",
+                            "nature",
+                            "culture",
+                            "active"
+                          ]
+                        }
+                      },
+                      "stepFree": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "budget",
+                      "availableFrom",
+                      "availableUntil",
+                      "interests",
+                      "stepFree"
+                    ]
+                  }
+                },
+                "settings": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "weather": {
+                      "type": "string",
+                      "enum": [
+                        "clear",
+                        "rain"
+                      ]
+                    },
+                    "maxStops": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "transferMinutes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 120
+                    }
+                  },
+                  "required": [
+                    "weather",
+                    "maxStops",
+                    "transferMinutes"
+                  ]
+                }
+              },
+              "required": [
+                "version",
+                "date",
+                "people",
+                "settings"
+              ]
+            },
+            "activities": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 30,
+              "description": "Optional user-supplied and unverified catalogue. Omit to use fictional bundled samples.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "art",
+                      "food",
+                      "nature",
+                      "culture",
+                      "active"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "durationMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1439
+                  },
+                  "cost": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000,
+                    "description": "INR per person; at most two decimal places."
+                  },
+                  "opens": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 5,
+                    "description": "Local HH:MM, within one day."
+                  },
+                  "closes": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 5,
+                    "description": "Local HH:MM, within one day."
+                  },
+                  "stepFree": {
+                    "type": "boolean"
+                  },
+                  "indoor": {
+                    "type": "boolean"
+                  },
+                  "area": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "color": {
+                    "type": "string",
+                    "minLength": 7,
+                    "maxLength": 7,
+                    "description": "Six-digit hexadecimal colour, prefixed with #."
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "category",
+                  "description",
+                  "durationMinutes",
+                  "cost",
+                  "opens",
+                  "closes",
+                  "stepFree",
+                  "indoor",
+                  "area",
+                  "color"
+                ]
+              }
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      },
+      "instructions": "Pass the full input and, when present, the activities array unchanged to plan_builder. Preserve an explicitly empty activities array. Wait for the builder to return the actual planning tool result before describing any route. Relay the grounded result and explain its tradeoffs without changing budgets, times, access requirements, weather requirements, catalog facts or interest scores. If the planner returns no-plan, report that no plan meets every constraint; never silently relax one. If the planning capability is declined, unavailable or fails, state that no verified plan was obtained. Do not invent a venue, price, opening time, reservation, travel distance or satisfied interest. Model text is an explanation of tool evidence and is not a booking or live-availability confirmation.",
+      "tools": [
+        "plan_builder"
+      ],
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "from_downstream": {
+          "sly_data": []
+        },
+        "to_upstream": {
+          "sly_data": []
+        },
+        "to_tracing": {
+          "sly_data": []
+        }
+      }
+    },
+    {
+      "name": "plan_builder",
+      "function": {
+        "description": "Call the declared plan_outing MCP tool once with the exact supplied planning constraints and optional activity catalog, then return its actual result.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "enum": [
+                    1
+                  ]
+                },
+                "date": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 10,
+                  "description": "A real date in YYYY-MM-DD format."
+                },
+                "people": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "budget": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000,
+                        "description": "INR per person; at most two decimal places."
+                      },
+                      "availableFrom": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 5,
+                        "description": "Local HH:MM, within one day."
+                      },
+                      "availableUntil": {
+                        "type": "string",
+                        "minLength": 5,
+                        "maxLength": 5,
+                        "description": "Local HH:MM, within one day."
+                      },
+                      "interests": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "art",
+                            "food",
+                            "nature",
+                            "culture",
+                            "active"
+                          ]
+                        }
+                      },
+                      "stepFree": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "budget",
+                      "availableFrom",
+                      "availableUntil",
+                      "interests",
+                      "stepFree"
+                    ]
+                  }
+                },
+                "settings": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "weather": {
+                      "type": "string",
+                      "enum": [
+                        "clear",
+                        "rain"
+                      ]
+                    },
+                    "maxStops": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 3
+                    },
+                    "transferMinutes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 120
+                    }
+                  },
+                  "required": [
+                    "weather",
+                    "maxStops",
+                    "transferMinutes"
+                  ]
+                }
+              },
+              "required": [
+                "version",
+                "date",
+                "people",
+                "settings"
+              ]
+            },
+            "activities": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 30,
+              "description": "Optional user-supplied and unverified catalogue. Omit to use fictional bundled samples.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "art",
+                      "food",
+                      "nature",
+                      "culture",
+                      "active"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "durationMinutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1439
+                  },
+                  "cost": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000,
+                    "description": "INR per person; at most two decimal places."
+                  },
+                  "opens": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 5,
+                    "description": "Local HH:MM, within one day."
+                  },
+                  "closes": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 5,
+                    "description": "Local HH:MM, within one day."
+                  },
+                  "stepFree": {
+                    "type": "boolean"
+                  },
+                  "indoor": {
+                    "type": "boolean"
+                  },
+                  "area": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "color": {
+                    "type": "string",
+                    "minLength": 7,
+                    "maxLength": 7,
+                    "description": "Six-digit hexadecimal colour, prefixed with #."
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "category",
+                  "description",
+                  "durationMinutes",
+                  "cost",
+                  "opens",
+                  "closes",
+                  "stepFree",
+                  "indoor",
+                  "area",
+                  "color"
+                ]
+              }
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      },
+      "instructions": "Use the declared MCP plan_outing tool for every planning request. Send the full input and, if supplied, the exact activities array unchanged, including an empty array. The tool executes the deterministic planner; its structuredContent and corresponding JSON text are the authority for schedules, costs, feasibility, interest coverage, reasons and diagnostics. Return that complete planner result to the coordinator. Do not synthesize or replace the plan yourself. Report a tool refusal, error or transport failure clearly and do not claim a successful plan. Bundled places are fictional samples and supplied catalogs are unverified user data. The operation calculates candidate outings only; it never books, pays or verifies live venue details.",
+      "tools": [
+        {
+          "url": "https://dayweave-outings.vercel.app/api/mcp",
+          "tools": [
+            "plan_outing"
+          ]
+        }
+      ],
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "from_downstream": {
+          "sly_data": []
+        },
+        "to_upstream": {
+          "sly_data": []
+        },
+        "to_tracing": {
+          "sly_data": []
+        }
+      }
+    }
+  ]
+}

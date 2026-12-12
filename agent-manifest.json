@@ -1,0 +1,100 @@
+{
+  "brand": "Dayweave",
+  "networks": [
+    {
+      "name": "dayweave",
+      "front_man": "outing_coordinator",
+      "hocon": "dayweave.network.json",
+      "description": "Fair, feasible group outings from fictional samples or your own activity catalog.",
+      "tags": [
+        "group-planning",
+        "browser-local"
+      ]
+    },
+    {
+      "name": "dayweave_portable",
+      "front_man": "outing_coordinator",
+      "hocon": "dayweave-portable.network.json",
+      "description": "A portable outing coordinator and builder that obtain actual planner results through the declared Dayweave plan_outing MCP facade.",
+      "tags": [
+        "group-planning",
+        "portable",
+        "mcp"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Allow only Dayweave's own origin for the portable network's declared planning facade. A peer caller must also allow this origin; every contact still needs destination approval."
+  },
+  "allowed_peers": [
+    "https://dayweave-outings.vercel.app"
+  ],
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "dayweave",
+        "front_man": "outing_coordinator",
+        "aliases": [
+          "dayweave"
+        ],
+        "url": "dayweave"
+      },
+      {
+        "network": "dayweave_portable",
+        "front_man": "outing_coordinator",
+        "aliases": [
+          "dayweave_portable"
+        ],
+        "url": "dayweave_portable"
+      }
+    ],
+    "imports": []
+  },
+  "actions": {
+    "version": 1,
+    "module": "./agent-runtime.mjs",
+    "agentTools": [
+      "get_planning_context",
+      "assess_budget",
+      "assess_schedule",
+      "assess_interests",
+      "plan_outing"
+    ]
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "public_mcp_facade": true,
+    "mcp_facade_status": "public-http-verified"
+  },
+  "capabilities": {
+    "local_planning": "deterministic rule-based",
+    "optional_inference": "OpenAI-compatible JSON or streaming Chat Completions",
+    "peer_execution": "consented declarative networks in the caller browser",
+    "mcp": "bounded Streamable HTTP tools; no OAuth or remote code",
+    "credentials": "memory only; attached solely to the caller-selected model endpoint"
+  },
+  "agent_mcp": {
+    "protocol": "mcp",
+    "transport": "streamable-http",
+    "endpoint": "https://dayweave-outings.vercel.app/api/mcp",
+    "network": "dayweave_portable",
+    "front_man": "outing_coordinator",
+    "tools": [
+      "plan_outing"
+    ],
+    "status": "implemented",
+    "live_verified": true,
+    "note": "Release r2 was checked on 13 December 2026 IST using anonymous HTTP to the facade on Dayweave's own public origin: preflight, initialize, notifications/initialized, tools/list and one DEFAULT_INPUT tools/call passed. Text and structured results exactly matched the local planner. This does not verify independent third-party interoperability or real model inference."
+  }
+}

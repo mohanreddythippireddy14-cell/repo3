@@ -1,0 +1,564 @@
+{
+  "metadata": {
+    "description": "Dayweave reconciles budgets, availability, interests and access needs into feasible group outings. The default browser mode is real deterministic rule-based planning; optional BYOK inference explains grounded results.",
+    "tags": [
+      "group-planning",
+      "browser-local",
+      "rule-based",
+      "optional-byok"
+    ]
+  },
+  "max_steps": 12,
+  "max_execution_seconds": 45,
+  "max_attempts": 1,
+  "tools": [
+    {
+      "name": "outing_coordinator",
+      "function": {
+        "description": "Create feasible group outings and explain fair tradeoffs.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            },
+            "date": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10
+            },
+            "people": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "budget": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "availableFrom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5
+                  },
+                  "availableUntil": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5
+                  },
+                  "interests": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "art",
+                        "food",
+                        "nature",
+                        "culture",
+                        "active"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
+                  },
+                  "stepFree": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "budget",
+                  "availableFrom",
+                  "availableUntil",
+                  "interests",
+                  "stepFree"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "settings": {
+              "type": "object",
+              "properties": {
+                "weather": {
+                  "type": "string",
+                  "enum": [
+                    "clear",
+                    "rain"
+                  ]
+                },
+                "maxStops": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "transferMinutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 120
+                }
+              },
+              "required": [
+                "weather",
+                "maxStops",
+                "transferMinutes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "version",
+            "date",
+            "people",
+            "settings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Coordinate budget_agent, schedule_agent and interests_agent. For a concrete plan, use the registered website_plan_outing action and use its result as the authority. Never invent a venue, price, availability, booking, travel distance or fulfilled interest. Bundled places are fictional samples. Custom places are user-supplied and unverified. Keep every budget, shared availability, opening window, step-free and weather requirement. If no plan fits, explain the precise constraints and ask the user which constraint they want to change; never silently relax one. Provider text can explain a computed plan but cannot replace its schedule or alter its facts.",
+      "tools": [
+        "budget_agent",
+        "schedule_agent",
+        "interests_agent"
+      ],
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "from_downstream": {
+          "sly_data": []
+        },
+        "to_upstream": {
+          "sly_data": []
+        },
+        "to_tracing": {
+          "sly_data": []
+        }
+      }
+    },
+    {
+      "name": "budget_agent",
+      "function": {
+        "description": "Check the per-person spending ceiling and preserve the least affordable participant.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            },
+            "date": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10
+            },
+            "people": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "budget": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "availableFrom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5
+                  },
+                  "availableUntil": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5
+                  },
+                  "interests": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "art",
+                        "food",
+                        "nature",
+                        "culture",
+                        "active"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
+                  },
+                  "stepFree": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "budget",
+                  "availableFrom",
+                  "availableUntil",
+                  "interests",
+                  "stepFree"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "settings": {
+              "type": "object",
+              "properties": {
+                "weather": {
+                  "type": "string",
+                  "enum": [
+                    "clear",
+                    "rain"
+                  ]
+                },
+                "maxStops": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "transferMinutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 120
+                }
+              },
+              "required": [
+                "weather",
+                "maxStops",
+                "transferMinutes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "version",
+            "date",
+            "people",
+            "settings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Use website_assess_budget when available. Each person pays the full listed per-person total. The feasible ceiling is the smallest participant budget. Explain affordability without proposing an unapproved budget increase. Do not infer live prices or booking costs.",
+      "tools": [],
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "from_downstream": {
+          "sly_data": []
+        },
+        "to_upstream": {
+          "sly_data": []
+        },
+        "to_tracing": {
+          "sly_data": []
+        }
+      }
+    },
+    {
+      "name": "schedule_agent",
+      "function": {
+        "description": "Find a common time window and preserve access, weather, opening and transfer constraints.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            },
+            "date": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10
+            },
+            "people": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "budget": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "availableFrom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5
+                  },
+                  "availableUntil": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5
+                  },
+                  "interests": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "art",
+                        "food",
+                        "nature",
+                        "culture",
+                        "active"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
+                  },
+                  "stepFree": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "budget",
+                  "availableFrom",
+                  "availableUntil",
+                  "interests",
+                  "stepFree"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "settings": {
+              "type": "object",
+              "properties": {
+                "weather": {
+                  "type": "string",
+                  "enum": [
+                    "clear",
+                    "rain"
+                  ]
+                },
+                "maxStops": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "transferMinutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 120
+                }
+              },
+              "required": [
+                "weather",
+                "maxStops",
+                "transferMinutes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "version",
+            "date",
+            "people",
+            "settings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Use website_assess_schedule when available. Intersect every participant availability window. Every stop must fit opening hours and the shared window, with the requested transfer minutes between stops. Rain excludes outdoor stops. A step-free need means all stops must be step-free. Never invent availability or walking distances.",
+      "tools": [],
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "from_downstream": {
+          "sly_data": []
+        },
+        "to_upstream": {
+          "sly_data": []
+        },
+        "to_tracing": {
+          "sly_data": []
+        }
+      }
+    },
+    {
+      "name": "interests_agent",
+      "function": {
+        "description": "Explain whose interests a route covers and maximize the least served participant.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            },
+            "date": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10
+            },
+            "people": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "budget": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "availableFrom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5
+                  },
+                  "availableUntil": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 5
+                  },
+                  "interests": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "art",
+                        "food",
+                        "nature",
+                        "culture",
+                        "active"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 5
+                  },
+                  "stepFree": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "budget",
+                  "availableFrom",
+                  "availableUntil",
+                  "interests",
+                  "stepFree"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "settings": {
+              "type": "object",
+              "properties": {
+                "weather": {
+                  "type": "string",
+                  "enum": [
+                    "clear",
+                    "rain"
+                  ]
+                },
+                "maxStops": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "transferMinutes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 120
+                }
+              },
+              "required": [
+                "weather",
+                "maxStops",
+                "transferMinutes"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "version",
+            "date",
+            "people",
+            "settings"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "instructions": "Use website_assess_interests when available. Match exact declared categories. Satisfaction is the percentage of a participant distinct interests covered by the plan; fairness is the minimum satisfaction. Prefer the best minimum coverage, then total coverage, then lower cost. State unmatched interests honestly.",
+      "tools": [],
+      "allow": {
+        "to_downstream": {
+          "sly_data": []
+        },
+        "from_downstream": {
+          "sly_data": []
+        },
+        "to_upstream": {
+          "sly_data": []
+        },
+        "to_tracing": {
+          "sly_data": []
+        }
+      }
+    }
+  ]
+}

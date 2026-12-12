@@ -1,0 +1,23 @@
+# Generated output and dependencies
+dist/
+node_modules/
+coverage/
+test-results/
+
+# Local Python output
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local hosting and editor state
+.openai/
+.vercel/
+.vscode/
+.idea/
+.DS_Store
+
+# Local environment and logs
+.env
+.env.*
+!.env.example
+*.log
